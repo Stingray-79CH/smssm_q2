@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welche Sailor Kriegerin bist du?</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d1b2a, #1b2838, #2d1b69);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            border: 2px solid rgba(255,105,180,0.3);
+        }
+        .header h1 {
+            font-size: 1.6em;
+            color: #FF69B4;
+            text-shadow: 0 0 20px rgba(255,105,180,0.5);
+            margin-bottom: 5px;
+        }
+        .header p {
+            color: #ccc;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        .header .verein {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #aaa;
+        }
+        .question-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .question-card.answered {
+            border-color: rgba(255,105,180,0.4);
+        }
+        .question-number {
+            color: #FF69B4;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        .option-btn:hover {
+            background: rgba(255,105,180,0.15);
+            border-color: rgba(255,105,180,0.5);
+        }
+        .option-btn.selected {
+            background: rgba(255,105,180,0.2);
+            border-color: #FF69B4;
+            color: #FF69B4;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: #fff;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(255,105,180,0.4);
+        }
+        .result-card {
+            display: none;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .result-card h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .result-card .kriegerin {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .result-card .description {
+            font-size: 1.05em;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+        .result-card .quote {
+            font-style: italic;
+            color: rgba(255,255,255,0.8);
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+        .result-moon { background: rgba(255,215,0,0.1); border: 2px solid #FFD700; }
+        .result-moon .kriegerin { color: #FFD700; }
+        .result-mercury { background: rgba(0,191,255,0.1); border: 2px solid #00BFFF; }
+        .result-mercury .kriegerin { color: #00BFFF; }
+        .result-mars { background: rgba(255,50,50,0.1); border: 2px solid #FF3232; }
+        .result-mars .kriegerin { color: #FF3232; }
+        .result-venus { background: rgba(255,165,0,0.1); border: 2px solid #FFA500; }
+        .result-venus .kriegerin { color: #FFA500; }
+        .result-jupiter { background: rgba(0,200,83,0.1); border: 2px solid #00C853; }
+        .result-jupiter .kriegerin { color: #00C853; }
+        .result-mix { background: rgba(255,105,180,0.1); border: 2px solid #FF69B4; }
+        .result-mix .kriegerin { color: #FF69B4; }
+        .moon-emoji { font-size: 2em; }
+        .progress {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF69B4, #FF1493);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        .gleichstand-info {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: rgba(255,255,255,0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="moon-emoji">&#10024;&#127769;&#10024;</div>
+            <h1>WELCHE SAILOR KRIEGERIN BIST DU?</h1>
+            <p>Beantworte 7 Fragen und finde heraus, welche Sailor Kriegerin in dir steckt!</p>
+            <div class="verein">Sailor Moon Schweiz - Silver Millennium<br>sailormoonschweiz.ch</div>
+        </div>
+
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+        <div id="quizContainer"></div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">Ergebnis anzeigen &#10024;</button>
+
+        <div class="result-card" id="resultCard">
+            <div class="moon-emoji" id="resultEmoji"></div>
+            <h2>Du bist...</h2>
+            <div class="kriegerin" id="kriegerinDisplay"></div>
+            <div class="description" id="descDisplay"></div>
+            <div class="quote" id="quoteDisplay"></div>
+            <div class="gleichstand-info" id="gleichstandInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { 
+                q: "Dein perfekter freier Tag?",
+                options: [
+                    "Ausschlafen, Snacks & Videospiele",
+                    "Buecher lesen oder etwas Neues lernen",
+                    "Sport oder in der Natur sein",
+                    "Shoppen & Freunde treffen",
+                    "Kochen & fuer andere da sein"
+                ]
+            },
+            { 
+                q: "Was schaetzen deine Freunde am meisten an dir?",
+                options: [
+                    "Dein grosses Herz & deine Ehrlichkeit",
+                    "Deine Intelligenz & dein kuehler Kopf",
+                    "Deine Leidenschaft & dein Mut",
+                    "Dein Charme & deine positive Energie",
+                    "Deine Staerke & Verlaesslichkeit"
+                ]
+            },
+            { 
+                q: "Welches Element spricht dich am meisten an?",
+                options: [
+                    "Licht & Mond",
+                    "Wasser & Eis",
+                    "Feuer",
+                    "Licht & Liebe",
+                    "Donner & Blitz"
+                ]
+            },
+            { 
+                q: "Deine groesste Schwaeche?",
+                options: [
+                    "Ich bin manchmal zu naiv oder vertraeumt",
+                    "Ich bin zu zurueckhaltend und schuechtern",
+                    "Ich bin stur und manchmal zu direkt",
+                    "Ich bin etwas chaotisch und eitel",
+                    "Ich vertraue zu schnell und bin zu gutmuetig"
+                ]
+            },
+            { 
+                q: "Wie reagierst du in einem Konflikt?",
+                options: [
+                    "Ich versuche alle zu versoehnen",
+                    "Ich analysiere die Situation rational",
+                    "Ich sage direkt meine Meinung",
+                    "Ich versuche die Stimmung aufzulockern",
+                    "Ich beschuetze die, die mir wichtig sind"
+                ]
+            },
+            { 
+                q: "Dein Lieblingstier?",
+                options: [
+                    "Katze",
+                    "Fisch / Delfin",
+                    "Rabe / Phoenix",
+                    "Schmetterling",
+                    "Hund / Wolf"
+                ]
+            },
+            { 
+                q: "Was ist dir im Leben am wichtigsten?",
+                options: [
+                    "Liebe & Freundschaft",
+                    "Wissen & Karriere",
+                    "Unabhaengigkeit & Spiritualitaet",
+                    "Spass & Abenteuer",
+                    "Familie & Geborgenheit"
+                ]
+            }
+        ];
+
+        const results = {
+            A: {
+                name: "Sailor Moon",
+                emoji: "&#127769;",
+                desc: "Warmherzig, emotional und glaubst an das Gute in jedem. Die geborene Anfuehrerin!",
+                quote: '"Im Namen des Mondes werde ich dich bestrafen!"',
+                cssClass: "result-moon"
+            },
+            B: {
+                name: "Sailor Mercury",
+                emoji: "&#128167;",
+                desc: "Clever, ruhig und besonnen - das Gehirn jeder Gruppe. Hinter deiner stillen Art steckt ein riesiges Herz.",
+                quote: '"Meine Intelligenz ist meine staerkste Waffe!"',
+                cssClass: "result-mercury"
+            },
+            C: {
+                name: "Sailor Mars",
+                emoji: "&#128293;",
+                desc: "Leidenschaftlich, mutig und spirituell. Dein Temperament ist legendaer, aber dahinter verbirgt sich tiefe Loyalitaet.",
+                quote: '"Im Namen des Mars - ich zuechtige euch!"',
+                cssClass: "result-mars"
+            },
+            D: {
+                name: "Sailor Venus",
+                emoji: "&#11088;",
+                desc: "Charmant, lebensfroh und immer fuer einen Lacher gut! Unterschaetze niemand deine Staerke als Kriegerin!",
+                quote: '"Die Sailor Kriegerin der Liebe & Schoenheit!"',
+                cssClass: "result-venus"
+            },
+            E: {
+                name: "Sailor Jupiter",
+                emoji: "&#9889;",
+                desc: "Stark, fuersorglich und loyal bis zum Schluss. Eine echte Powerfrau mit sanftem Kern.",
+                quote: '"Meine Staerke kommt aus dem Herzen!"',
+                cssClass: "result-jupiter"
+            }
+        };
+
+        let answers = new Array(questions.length).fill(-1);
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            let html = '';
+            questions.forEach((q, i) => {
+                html += '<div class="question-card" id="qcard_' + i + '">';
+                html += '<div class="question-number">Frage ' + (i+1) + ' von ' + questions.length + '</div>';
+                html += '<div class="question-text">' + q.q + '</div>';
+                html += '<div class="options">';
+                q.options.forEach((opt, j) => {
+                    const letter = String.fromCharCode(65+j);
+                    html += '<button class="option-btn" id="btn_' + i + '_' + j + '" onclick="selectAnswer(' + i + ',' + j + ')">' + letter + ') ' + opt + '</button>';
+                });
+                html += '</div></div>';
+            });
+            container.innerHTML = html;
+        }
+
+        function selectAnswer(qIndex, optIndex) {
+            answers[qIndex] = optIndex;
+
+            // Update visual
+            const card = document.getElementById('qcard_' + qIndex);
+            card.classList.add('answered');
+            for (let j = 0; j < 5; j++) {
+                const btn = document.getElementById('btn_' + qIndex + '_' + j);
+                btn.classList.remove('selected');
+            }
+            document.getElementById('btn_' + qIndex + '_' + optIndex).classList.add('selected');
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = answers.filter(a => a !== -1).length;
+            const pct = (answered / questions.length) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+        }
+
+        function submitQuiz() {
+            const unanswered = answers.filter(a => a === -1).length;
+            if (unanswered > 0) {
+                alert('Bitte beantworte alle ' + questions.length + ' Fragen! (Noch ' + unanswered + ' offen)');
+                return;
+            }
+
+            // Count letters
+            const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+            answers.forEach(a => {
+                const letter = String.fromCharCode(65 + a);
+                counts[letter]++;
+            });
+
+            // Find max
+            let maxCount = 0;
+            let maxLetters = [];
+            Object.entries(counts).forEach(([letter, count]) => {
+                if (count > maxCount) {
+                    maxCount = count;
+                    maxLetters = [letter];
+                } else if (count === maxCount) {
+                    maxLetters.push(letter);
+                }
+            });
+
+            const resultCard = document.getElementById('resultCard');
+
+            if (maxLetters.length === 1) {
+                const result = results[maxLetters[0]];
+                resultCard.className = 'result-card ' + result.cssClass;
+                document.getElementById('resultEmoji').innerHTML = result.emoji;
+                document.getElementById('kriegerinDisplay').innerHTML = result.name + '!';
+                document.getElementById('descDisplay').innerHTML = result.desc;
+                document.getElementById('quoteDisplay').innerHTML = result.quote;
+                document.getElementById('gleichstandInfo').innerHTML = '';
+            } else {
+                // Gleichstand
+                const names = maxLetters.map(l => results[l].name).join(' & ');
+                const emojis = maxLetters.map(l => results[l].emoji).join(' ');
+                resultCard.className = 'result-card result-mix';
+                document.getElementById('resultEmoji').innerHTML = emojis;
+                document.getElementById('kriegerinDisplay').innerHTML = names + '!';
+                document.getElementById('descDisplay').innerHTML = 'Du bist eine Mischung aus zwei Kriegerinnen - doppelt so maechtig!';
+                document.getElementById('quoteDisplay').innerHTML = '';
+                document.getElementById('gleichstandInfo').innerHTML = maxLetters.map(l => results[l].quote).join('<br>');
+            }
+
+            resultCard.style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
